@@ -1,18 +1,18 @@
 # ScamShield API
 
-A FastAPI-powered API for analyzing scam emails and scam  using local transcription and AI-based risk assessment.
+ScamShield is a FastAPI service that analyzes email text and audio for scam indicators using local transcription and the DeepSeek API.
 
 ## Features
-Risk Assesment for:
--  Email scam analysis
--  Audio file scam analysis (e.g. recorded call)
--  Real-time audio analysis over WebSockets (e.g. live call)
+Risk assessment for:
+- Email text
+- Uploaded audio files
+- Live audio over WebSockets
 
 ## Project Structure
 
 ```text
 app/
-├── api/          # HTTP & WebSocket routes
+├── api/          # HTTP and WebSocket routes
 ├── models/       # Request and response models
 ├── services/     # AI, transcription, audio processing
 ├── config.py
@@ -22,11 +22,17 @@ tests/
 ```
 
 ## Getting Started
-* Get your .env configured (look at example.env)
+
+Python 3.13 and `uv` are required. Create a local environment file:
+
 ```bash
+cp example.env .env
 uv sync
 uv run --env-file .env fastapi dev app/main.py
 ```
+
+Set `DEEPSEEK_API_KEY` in `.env`. `MAX_FILE_SIZE` is optional and defaults to
+25 MB. The application starts a Swagger UI and OpenAPI documentation through FastAPI.
 
 ## Tests
 
