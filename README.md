@@ -33,12 +33,12 @@ uv run --env-file .env fastapi dev app/main.py
 Install development dependencies and run the test suite:
 
 ```bash
-uv sync --dev
-DEEPSEEK_API_KEY=test-only-key uv run pytest
+uv sync --only-group dev --no-install-project
+DEEPSEEK_API_KEY=test-only-key uv run --no-sync pytest
 ```
 
-The test suite uses mocked assessments and Redis behavior; it does not require a real API
-call.
+The test suite uses mocked assessments, Redis, and Whisper transcription; it does not require
+a real API call or the Whisper/Torch model stack.
 
 ## Contributing
 

@@ -44,7 +44,6 @@ def test_exhausted_quota_resets_after_configured_window(mock_redis, mock_time):
 @patch("app.services.rate_limit.r")
 def test_configured_window_is_honored(mock_redis, mock_time, monkeypatch):
     monkeypatch.setattr(rate_limit_mod, "RATE_LIMIT_WINDOW", 30)
-    mock_time.assert_called_once_with()
 
     # 31 seconds ago is outside a 30s window, so the quota should reset.
     mock_redis.hgetall.return_value = _user(0, 1_000.0 - 31)
@@ -56,4 +55,5 @@ def test_configured_window_is_honored(mock_redis, mock_time, monkeypatch):
     mock_redis.hset.reset_mock()
 
     assert rate_limit_mod.check_rate_limit("203.0.113.12") is False
+    assert mock_time.call_count == 2
     mock_redis.hset.assert_not_called()
