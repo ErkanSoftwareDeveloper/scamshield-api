@@ -28,6 +28,18 @@ uv sync
 uv run --env-file .env fastapi dev app/main.py
 ```
 
+## Tests
+
+Install development dependencies and run the test suite:
+
+```bash
+uv sync --dev
+DEEPSEEK_API_KEY=test-only-key uv run pytest
+```
+
+The test suite uses mocked assessments and Redis behavior; it does not require a real API
+call.
+
 ## Contributing
 
 Contributions are welcome.
