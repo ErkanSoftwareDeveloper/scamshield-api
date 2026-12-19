@@ -19,9 +19,18 @@ testpaths = ["tests"]
 
 [dependency-groups]
 dev = [
+    "fakeredis>=2.41.0",
+    "fastapi>=0.139.0",
+    "filetype>=1.2.0",
+    "httpx",
+    "openai>=2.45.0",
     "pylint>=4.0.6",
+    "python-dotenv",
+    "python-multipart",
     "pytest>=9.1.1",
     "pytest-asyncio>=1.4.0",
+    "pytest-mock>=3.17.0",
+    "redis>=8.0.1",
 ]
 [tool.pylint.'MESSAGES CONTROL']
 disable = [

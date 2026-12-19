@@ -1,3 +1,5 @@
+# pylint: disable=wrong-import-position
+
 import sys
 from unittest.mock import MagicMock
 
