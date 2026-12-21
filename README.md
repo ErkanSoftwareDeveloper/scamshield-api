@@ -1,44 +1,34 @@
 # ScamShield API
 
-A FastAPI-powered API for analyzing scam emails and scam  using local transcription and AI-based risk assessment.
+This is a fork of [ashrafee-dev/scamshield-api](https://github.com/ashrafee-dev/scamshield-api). My [CORS configuration change](https://github.com/ashrafee-dev/scamshield-api/pull/83) was merged upstream.
 
-## Features
-Risk Assesment for:
--  Email scam analysis
--  Audio file scam analysis (e.g. recorded call)
--  Real-time audio analysis over WebSockets (e.g. live call)
+The API assesses email text and audio for signs of a scam. Audio is transcribed locally. The service sends the text to DeepSeek for assessment. Use synthetic examples when testing.
 
-## Project Structure
+| Route | Input |
+| --- | --- |
+| `POST /email` | Email text in the JSON `body` field |
+| `POST /audio` | An audio upload in the `file` field |
+| `WebSocket /ws` | One audio file per binary message |
 
-```text
-app/
-├── api/          # HTTP & WebSocket routes
-├── models/       # Request and response models
-├── services/     # AI, transcription, audio processing
-├── config.py
-└── main.py
+## Local setup
 
-tests/
-```
+Install `uv` and start Redis on `localhost:6379` for rate limiting. Create a local `.env` using [example.env](example.env) as a template and set `DEEPSEEK_API_KEY`. Keep the key out of version control.
 
-## Getting Started
-* Get your .env configured (look at example.env)
 ```bash
 uv sync
 uv run --env-file .env fastapi dev app/main.py
 ```
 
-## Tests
+See the [routes](app/api/analyze.py) for accepted audio formats and [configuration](app/config.py) for the upload size limit.
 
-Install development dependencies and run the test suite:
+## Tests
 
 ```bash
 uv sync --only-group dev --no-install-project
 DEEPSEEK_API_KEY=test-only-key uv run --no-sync pytest
 ```
 
-The test suite uses mocked assessments, Redis, and Whisper transcription; it does not require
-a real API call or the Whisper/Torch model stack.
+The tests replace the assessment service, Redis and Whisper with test doubles. They run without live API calls or model downloads.
 
 ## Contributing
 
@@ -46,8 +36,4 @@ Contributions are welcome.
 
 - Keep the code simple and readable.
 - NOAI contributions are preferred.
-
-
-- For First Time Contribution 
-    - Look for issues labeled **`first-time-contribution`**. I'll keep them small and beginner-friendly so anyone can make their first contribution.
-- Have fun!
+- For a first contribution, look for issues labeled `first-time-contribution`.
