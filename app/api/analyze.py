@@ -1,5 +1,7 @@
-import os
 import asyncio
+import os
+import tempfile
+
 import filetype
 from fastapi import APIRouter, HTTPException, WebSocketException, UploadFile, WebSocket, WebSocketDisconnect, Request
 from app.services import rate_limit
@@ -8,7 +10,7 @@ from app.models.request import information
 from app.services.risk import get_assessment
 from app.services.transcription import audio_transcript
 from app.config import MAX_FILE_SIZE
-import uuid
+
 router = APIRouter()
 
 Allowed = {
@@ -21,6 +23,17 @@ Allowed = {
     "audio/ogg",
     "audio/flac",
 }
+
+
+def _transcribe_upload(data: bytes, extension: str) -> str:
+    directory = "/dev/shm" if os.path.isdir("/dev/shm") else None
+    with tempfile.NamedTemporaryFile(
+        dir=directory, suffix=f".{extension}", delete_on_close=False
+    ) as audio:
+        audio.write(data)
+        audio.close()
+        return audio_transcript(audio.name)
+
 
 @router.post("/email")
 def email_check(item: information, request: Request)-> riskAssessment | dict | None:
@@ -36,19 +49,14 @@ def audio_check(file:UploadFile, request: Request)-> riskAssessment | dict | Non
     assert request.client is not None
     if not rate_limit.check_rate_limit(request.client.host):
         raise HTTPException (status_code= 429, detail= {"error":"Reached your limit, wait 60 seconds before requesting again"})
-    byte =  file.file.read()
+    byte = file.file.read(MAX_FILE_SIZE + 1)
     if len(byte) > MAX_FILE_SIZE:
         raise HTTPException(status_code=413, detail={"error": f"File too large. Max size is {MAX_FILE_SIZE // (1024 * 1024)}MB."})
     kind = filetype.guess(byte)
 
     if kind is None or kind.mime not in Allowed:
         raise HTTPException (status_code= 415, detail= {"error":"Content type not allowed"})
-    tmp_dir = "/dev/shm/" if os.path.exists("/dev/shm") else ""
-    filename = f"{tmp_dir}audio{uuid.uuid4()}.{kind.extension}"
-    with open(filename, "wb") as f:
-        f.write(byte)
-    transcript = audio_transcript(filename)
-    os.remove(filename)
+    transcript = _transcribe_upload(byte, kind.extension)
     return get_assessment(transcript)
 
 @router.websocket("/ws")
@@ -71,12 +79,7 @@ async def websocket_endpoint(websocket: WebSocket)-> riskAssessment | str | None
             if kind is None or kind.mime not in Allowed:
                 await websocket.send_json({"error": "Content type not allowed"})
                 continue
-            tmp_dir = "/dev/shm/" if os.path.exists("/dev/shm") else ""
-            filename = f"{tmp_dir}audio{uuid.uuid4()}.{kind.extension}"
-            with open(filename, "wb") as f:
-                f.write(byte)
-            transcript = await asyncio.to_thread(audio_transcript,filename)
-            os.remove(filename)
+            transcript = await asyncio.to_thread(_transcribe_upload, byte, kind.extension)
             assessment =  await asyncio.to_thread(get_assessment,transcript)
             if assessment is None: 
                 await websocket.send_json({"error": "Failed to analyze the audio. Try again"})
