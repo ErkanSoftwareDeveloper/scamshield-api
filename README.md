@@ -12,14 +12,14 @@ The API assesses email text and audio for signs of a scam. Audio is transcribed 
 
 ## Local setup
 
-Install `uv` and start Redis on `localhost:6379` for rate limiting. Create a local `.env` using [example.env](example.env) as a template and set `DEEPSEEK_API_KEY`. Keep the key out of version control.
+Use Python 3.13 or later with `uv`. Start Redis on `localhost:6379` for rate limiting. Create a local `.env` using [example.env](example.env) as a template and set `DEEPSEEK_API_KEY`. Keep the key out of version control.
 
 ```bash
 uv sync
 uv run --env-file .env fastapi dev app/main.py
 ```
 
-See the [routes](app/api/analyze.py) for accepted audio formats and [configuration](app/config.py) for the upload size limit.
+See the [routes](app/api/analyze.py) for accepted audio formats. Set `MAX_FILE_SIZE` in bytes to change the [upload limit](app/config.py). It defaults to 25 MiB per file or WebSocket message.
 
 ## Tests
 
